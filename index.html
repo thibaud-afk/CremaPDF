@@ -69,7 +69,7 @@ Thibaud CREMADES — Directeur général</textarea></label
           <button id="prev">←</button><span id="pagecount">—</span
           ><button id="next">→</button>
           <div class="spacer"></div>
-          <button id="minus">−</button><span id="zoom">100 %</span
+          <button id="minus">−</button><span id="zoom" title="Molette : zoom · Espace maintenu + glisser : déplacer la vue">100 %</span
           ><button id="plus">+</button>
         </nav>
         <div id="scroll">
@@ -128,6 +128,7 @@ Thibaud CREMADES — Directeur général</textarea></label
       <div class="print-layout"><div class="print-settings">
       <label>Imprimante<select id="printPrinter"><option value="">Chargement…</option></select></label>
       <label>Exemplaires<input id="printCopies" type="number" min="1" max="99" value="1"></label>
+      <label>Orientation<select id="printOrientation"><option value="portrait">Portrait</option><option value="landscape">Paysage</option></select></label>
       <label>Recto verso<select id="printDuplex"><option value="simplex">Recto uniquement</option><option value="longEdge">Recto verso — retourner sur le bord long</option><option value="shortEdge">Recto verso — retourner sur le bord court</option></select></label>
       <p id="printDriverNote" class="muted" role="status"></p>
       <label>Pages à imprimer<select id="printChoice"><option value="all">Tout le document</option><option value="current">Page actuelle</option><option value="range">Certaines pages</option></select></label>

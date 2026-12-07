@@ -88,7 +88,8 @@ defaultSettings.textContent = "Lecteur PDF par défaut";
 defaultSettings.onclick = defaultButton.onclick;
 document.querySelector("aside").append(defaultSettings);
 const pan = document.createElement("button");
-pan.textContent = "✋ Déplacer la vue";
+pan.textContent = "↔ Déplacer la vue";
+pan.title = "Glissez pour déplacer la vue · Raccourci : maintenir Espace";
 pan.dataset.tool = "pan";
 document.querySelector('[data-tool="select"]').after(pan);
 const extra = document.createElement("div");
@@ -125,6 +126,7 @@ function setTool(t) {
   $("actionHint").hidden = t !== "signature";
   $("actionHint").textContent = "Cliquez maintenant dans le PDF à l’endroit où poser votre signature. Vous pourrez ensuite la déplacer et la redimensionner.";
   overlay.style.cursor = t === "signature" ? "crosshair" : "default";
+  $("scroll").classList.toggle("panning",t==="pan");
   status(
     t === "highlight"
       ? "Sélectionnez les mots avec la souris : le surlignage est ajouté au relâchement."
@@ -754,26 +756,18 @@ pad.addEventListener('pointerdown',()=>{$('padHint').hidden=true;});
 $('import').addEventListener('change',()=>{$('padHint').hidden=true;});
 $('clear').addEventListener('click',()=>{$('padHint').hidden=false;});
 const scroll = $("scroll");
-scroll.addEventListener(
-  "pointerdown",
-  (e) => {
-    if (tool !== "pan") return;
-    e.preventDefault();
-    const x = e.clientX,
-      y = e.clientY,
-      l = scroll.scrollLeft,
-      t = scroll.scrollTop;
-    scroll.setPointerCapture(e.pointerId);
-    scroll.onpointermove = (m) => {
-      scroll.scrollLeft = l - (m.clientX - x);
-      scroll.scrollTop = t - (m.clientY - y);
-    };
-    scroll.onpointerup = () => {
-      scroll.onpointermove = null;
-    };
-  },
-  true,
-);
+let spacePan=false,panPointer=null,zoomRevision=0;
+const isEditing=target=>target?.closest('input,textarea,select,[contenteditable="true"]');
+function endPan(){if(panPointer!==null&&scroll.hasPointerCapture(panPointer))scroll.releasePointerCapture(panPointer);panPointer=null;scroll.onpointermove=null;scroll.classList.remove('dragging');}
+function releaseSpace(){spacePan=false;endPan();scroll.classList.toggle('panning',tool==='pan');}
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||!doc||isEditing(e.target)||e.target.closest('button')||document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();spacePan=true;scroll.classList.add('panning');});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){if(spacePan)e.preventDefault();releaseSpace();}});
+window.addEventListener('blur',releaseSpace);
+scroll.addEventListener('pointerdown',e=>{if(!doc||e.button!==0||(!spacePan&&tool!=='pan'))return;e.preventDefault();e.stopImmediatePropagation();$('overlay').focus({preventScroll:true});const x=e.clientX,y=e.clientY,l=scroll.scrollLeft,t=scroll.scrollTop;panPointer=e.pointerId;scroll.setPointerCapture(e.pointerId);scroll.classList.add('dragging');scroll.onpointermove=m=>{scroll.scrollLeft=l-(m.clientX-x);scroll.scrollTop=t-(m.clientY-y);};},true);
+scroll.addEventListener('pointerup',()=>endPan(),true);
+scroll.addEventListener('pointercancel',()=>endPan(),true);
+scroll.addEventListener('lostpointercapture',()=>endPan());
+scroll.addEventListener('wheel',e=>{if(!doc||document.querySelector('dialog[open]')||!e.deltaY)return;e.preventDefault();const next=Math.max(.5,Math.min(3,scale*Math.exp(-Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?scroll.clientHeight:1)))*.002)));if(next===scale)return;const rect=$('paper').getBoundingClientRect(),rx=(e.clientX-rect.left)/rect.width,ry=(e.clientY-rect.top)/rect.height,current=++zoomRevision;scale=next;guard(async()=>{await render();if(current!==zoomRevision)return;const after=$('paper').getBoundingClientRect();scroll.scrollLeft+=after.left+rx*after.width-e.clientX;scroll.scrollTop+=after.top+ry*after.height-e.clientY;})();},{passive:false});
 window.desktop.onPdfRequested(
   guard(async () => {
     const f = await window.desktop.pending();

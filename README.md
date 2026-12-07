@@ -118,3 +118,5 @@ Licence [MIT](LICENSE). Vous pouvez utiliser, partager et améliorer ce logiciel
 **Offert avec plaisir par Thibaud CREMADES.**
 
 Mise à jour 1.4 : cliquez sur ? puis Mise à jour. La recherche démarre immédiatement. Télécharger et installer vérifie le téléchargement, installe silencieusement la nouvelle version puis relance CremaPDF. Enregistrez votre document avant de continuer. Signature et réglages conservés.
+
+Version 1.5 : impression A4 portrait ou paysage avec aperçu adapté ; recto verso bord long ou court selon le pilote. Molette sur le document : zoom/dézoom autour du pointeur (50 à 300 %). Maintenez Espace et glissez pour déplacer temporairement la vue ; relâchez pour retrouver votre outil. Le bouton Déplacer la vue reste disponible.

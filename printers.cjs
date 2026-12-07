@@ -14,6 +14,7 @@ function printSettings(settings,printers,capability){
  const copies=Number(settings.copies);if(!Number.isInteger(copies)||copies<1||copies>99)throw Error('Choisissez entre 1 et 99 exemplaires.');
  if(!['simplex','longEdge','shortEdge'].includes(settings.duplexMode))throw Error('Mode recto verso non valide.');
  if(capability?.known&&settings.duplexMode!=='simplex'&&!capability[settings.duplexMode])throw Error('Le pilote de cette imprimante ne propose pas ce mode recto verso.');
- return {silent:settings.systemDialog!==true,deviceName:printer.name,copies,duplexMode:settings.duplexMode,collate:true,printBackground:true,pageSize:'A4',margins:{marginType:'none'}};
+ if(settings.orientation!==undefined&&!['portrait','landscape'].includes(settings.orientation))throw Error('Orientation non valide.');
+ return {landscape:settings.orientation==='landscape',silent:settings.systemDialog!==true,deviceName:printer.name,copies,duplexMode:settings.duplexMode,collate:true,printBackground:true,pageSize:'A4',margins:{marginType:'none'}};
 }
 module.exports={capabilities,printSettings};

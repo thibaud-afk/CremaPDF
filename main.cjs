@@ -57,7 +57,7 @@ app.whenReady().then(() => {
     printBusy=true;let printWindow;
     try{printWindow=new BrowserWindow({show:false,parent:win,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
       await printWindow.loadFile(path.join(__dirname,'print.html'));
-      await printWindow.webContents.executeJavaScript(`window.preparePrint(${JSON.stringify(images)})`);
+      await printWindow.webContents.executeJavaScript(`window.preparePrint(${JSON.stringify(images)},${JSON.stringify(options.landscape)})`);
       return await new Promise((resolve,reject)=>{try{printWindow.webContents.print(options,(success,reason)=>resolve({success,reason}));}catch(error){reject(error);}});
     }finally{printWindow?.destroy();printBusy=false;}
   });
