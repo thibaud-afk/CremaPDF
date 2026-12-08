@@ -20,6 +20,16 @@ let source,
   textContent,
   searchResults = [],
   searchIndex = -1;
+let copiedItem=null;
+const localToday=()=>{const d=new Date();return `${d.getFullYear().toString().padStart(4,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+let chosenDate=localToday();
+function formatChosenDate(value){const [year,month,day]=value.split('-');return `${day}/${month}/${year}`;}
+function showDatePicker(){$('chosenDate').value=chosenDate;refreshDatePreview();$('dateDialog').showModal();}
+function refreshDatePreview(){$('datePreview').textContent=$('chosenDate').validity.valid&&$('chosenDate').value?'Dans le PDF : '+formatChosenDate($('chosenDate').value):'Choisissez une date valide.';}
+$('chosenDate').oninput=refreshDatePreview;
+$('dateToday').onclick=()=>{$('chosenDate').value=localToday();refreshDatePreview();};
+$('dateCancel').onclick=()=>$('dateDialog').close();
+$('dateForm').onsubmit=e=>{e.preventDefault();if(!$('dateForm').reportValidity())return;chosenDate=$('chosenDate').value;$('dateDialog').close();setTool('date');};
 const overlay = $("overlay");
 const welcome = $("welcome");
 welcome.querySelector("h1").innerHTML =
@@ -123,16 +133,17 @@ function setTool(t) {
   $("area").classList.toggle("active", t === "area");
   overlay.style.pointerEvents = t === "highlight" ? "none" : "auto";
   textLayer.style.pointerEvents = t === "highlight" ? "auto" : "none";
-  $("actionHint").hidden = t !== "signature";
+  $("actionHint").hidden = !["signature","date"].includes(t);
   $("actionHint").textContent = "Cliquez maintenant dans le PDF à l’endroit où poser votre signature. Vous pourrez ensuite la déplacer et la redimensionner.";
-  overlay.style.cursor = t === "signature" ? "crosshair" : "default";
+  if(t==='date')$('actionHint').textContent='Cliquez dans le PDF pour poser le '+formatChosenDate(chosenDate)+'. Puis Ctrl+C / Ctrl+V pour la répéter.';
+  overlay.style.cursor = ['signature','date'].includes(t) ? "crosshair" : "default";
   $("scroll").classList.toggle("panning",t==="pan");
   status(
     t === "highlight"
       ? "Sélectionnez les mots avec la souris : le surlignage est ajouté au relâchement."
       : t === "area"
         ? "Dessinez un rectangle à surligner."
-        : t === "signature" ? "Indiquez maintenant l’endroit où poser la signature : cliquez dans le PDF." : "Déplacez à la souris ou avec les flèches. Maj + flèches : déplacement rapide. Suppr : supprimer.",
+        : t === "date" ? "Cliquez dans le PDF pour poser le "+formatChosenDate(chosenDate)+". Échap : annuler." : t === "signature" ? "Indiquez maintenant l’endroit où poser la signature : cliquez dans le PDF." : "Déplacez à la souris ou avec les flèches. Maj + flèches : déplacement rapide. Suppr : supprimer.",
   );
 }
 document.querySelectorAll("[data-tool]").forEach(
@@ -143,6 +154,7 @@ document.querySelectorAll("[data-tool]").forEach(
           $("signatureDialog").showModal();
           return;
         }
+        if(b.dataset.tool==="date"){showDatePicker();return;}
         setTool(b.dataset.tool);
       })()),
 );
@@ -190,13 +202,16 @@ async function render() {
   if (version !== renderVersion) return;
   viewport = p.getViewport({ scale });
   const canvas = document.createElement("canvas");
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  await p.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+  const outputScale=Math.max(1,window.devicePixelRatio||1);
+  canvas.width = Math.ceil(viewport.width*outputScale);
+  canvas.height = Math.ceil(viewport.height*outputScale);
+  await p.render({canvasContext:canvas.getContext("2d"),viewport,transform:[outputScale,0,0,outputScale,0,0]}).promise;
   if (version !== renderVersion) return;
   const visible = $("pdf");
   visible.width = canvas.width;
   visible.height = canvas.height;
+  visible.style.width=viewport.width+"px";
+  visible.style.height=viewport.height+"px";
   visible.getContext("2d").drawImage(canvas, 0, 0);
   $("paper").style.width = viewport.width + "px";
   $("paper").style.height = viewport.height + "px";
@@ -232,6 +247,7 @@ function add(item) {
   if (["signature", "text"].includes(item.kind)) setTool("select");
   draw();
   if (['signature','text'].includes(item.kind)) {document.activeElement?.blur();overlay.tabIndex=0;overlay.focus({preventScroll:true});}
+  if(item.role==='date')status('Date posée : '+item.text+'. Déplacez-la avec la souris ou les flèches. Ctrl+C : copier · Ctrl+V : coller.');
   if (item.kind === "signature") status("Signature posée : glissez-la ou utilisez les flèches. Maj + flèches : déplacement rapide. Tirez un coin pour changer sa taille.");
 }
 function draw() {
@@ -294,9 +310,9 @@ function draw() {
     };
     el.oncontextmenu = e => {
       e.preventDefault(); e.stopPropagation(); selected = it.id; setTool('select'); draw();
-      const menu = $('itemMenu'); menu.hidden = false;
+      const menu = $('itemMenu');$('menuPaste').disabled=!copiedItem; menu.hidden = false;
       menu.style.left = Math.min(e.clientX, window.innerWidth - 285) + 'px';
-      menu.style.top = Math.min(e.clientY, window.innerHeight - 145) + 'px';
+      menu.style.top = Math.min(e.clientY, window.innerHeight - 245) + 'px';
     };
     if(selected === it.id && ['signature','highlight'].includes(it.kind)) {
       for(const corner of ['nw','ne','sw','se']) {
@@ -393,7 +409,7 @@ overlay.onpointerdown = guard(async (e) => {
   } else {
     const text =
       tool === "date"
-        ? new Date().toLocaleDateString("fr-FR")
+        ? formatChosenDate(chosenDate)
         : tool === "check"
           ? "X"
           : $("text").value;
@@ -403,6 +419,7 @@ overlay.onpointerdown = guard(async (e) => {
     c.font = `${size}px Arial`;
     add({
       kind: "text",
+      role: tool === "date" ? "date" : "text",
       x,
       y,
       w: Math.max(...text.split("\n").map((t) => c.measureText(t).width)),
@@ -731,9 +748,10 @@ window.addEventListener("beforeunload", (e) => {
 document.addEventListener("keydown", (e) => {
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();if(doc&&!$('signatureDialog').open)$('print').click();}
   const editing = e.target.closest('input,textarea,select,[contenteditable="true"]');
+  if(!editing&&!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&!e.altKey){if(e.key.toLowerCase()==='c'&&selected){e.preventDefault();copySelected();return;}if(e.key.toLowerCase()==='v'&&copiedItem&&doc){e.preventDefault();pasteCopied();return;}}
   if(!editing&&!document.querySelector('dialog[open]')&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&selected){const item=items.find(i=>i.id===selected&&i.page===page);if(item&&arrowMove(item,e.key,e.shiftKey,viewport.width/scale,viewport.height/scale)){e.preventDefault();dirty=true;draw();status('Élément déplacé. Flèches : réglage fin · Maj + flèches : déplacement rapide.');return;}}
   if(e.key==='Escape') { $('itemMenu').hidden=true; setTool('select'); }
-  if(e.key==='Delete' && !editing && !$('signatureDialog').open && selected) {e.preventDefault(); $('remove').click();}
+  if(e.key==='Delete' && !editing && !document.querySelector('dialog[open]') && selected) {e.preventDefault(); $('remove').click();}
   if (e.ctrlKey && e.key === "f") {
     e.preventDefault();
     $("query").focus();
@@ -749,6 +767,10 @@ document.addEventListener("keydown", (e) => {
 });
 $('menuDelete').onclick=()=>{$('itemMenu').hidden=true;$('remove').click();};
 $('menuResize').onclick=()=>{$('itemMenu').hidden=true;setTool('select');draw();status('Tirez une poignée bleue située dans un coin de votre signature.');};
+function copySelected(){const item=items.find(i=>i.id===selected&&i.page===page);if(!item)return;copiedItem={...item};delete copiedItem.id;delete copiedItem.page;status('Élément copié. Ctrl+V pour le coller sur cette page ou une autre page.');}
+function pasteCopied(){if(!copiedItem||!doc||!viewport)return;const copy={...copiedItem};copy.x=Math.max(0,Math.min(viewport.width/scale-copy.w,copy.x+15));copy.y=Math.max(0,Math.min(viewport.height/scale-copy.h,copy.y+15));copiedItem={...copy};add(copy);}
+$('menuCopy').onclick=()=>{$('itemMenu').hidden=true;copySelected();};
+$('menuPaste').onclick=()=>{$('itemMenu').hidden=true;pasteCopied();};
 $('menuDuplicate').onclick=()=>{const item=items.find(i=>i.id===selected);$('itemMenu').hidden=true;if(item){const copy={...item,x:item.x+15,y:item.y+15};delete copy.id;add(copy);}};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#itemMenu'))$('itemMenu').hidden=true;});
 $('sigwidth').oninput=()=>{const item=items.find(i=>i.id===selected&&i.kind==='signature');if(item){const ratio=item.h/item.w;item.w=Number($('sigwidth').value);item.h=item.w*ratio;dirty=true;draw();}};

@@ -65,3 +65,7 @@ Maj + flèches permet un déplacement plus rapide. Les champs de saisie restent 
 Mise à jour 1.4 : cliquez sur ? puis Mise à jour. La recherche démarre immédiatement. Télécharger et installer vérifie le téléchargement, installe silencieusement la nouvelle version puis relance CremaPDF. Enregistrez votre document avant de continuer. Signature et réglages conservés.
 
 Version 1.5 : impression A4 portrait ou paysage avec aperçu adapté ; recto verso bord long ou court selon le pilote. Molette sur le document : zoom/dézoom autour du pointeur (50 à 300 %). Maintenez Espace et glissez pour déplacer temporairement la vue ; relâchez pour retrouver votre outil. Le bouton Déplacer la vue reste disponible.
+
+Version 1.6 : Choisir une date ouvre un calendrier (bouton Aujourd’hui disponible). La date est posée au format JJ/MM/AAAA, par exemple 08/12/2026. Déplacez-la avec la souris ou les flèches, copiez avec Ctrl+C puis collez avec Ctrl+V sur la même page ou une autre page du document. Le menu clic droit propose Copier, Coller et Dupliquer. La copie des ajouts fonctionne aussi pour les signatures et reste interne à CremaPDF.
+
+Affichage 1.6 : rendu du PDF à la résolution réelle de l’écran (HiDPI / mise à l’échelle Windows), recalculé au zoom pour des textes et traits plus nets. La qualité d’origine des pages scannées reste celle du fichier.

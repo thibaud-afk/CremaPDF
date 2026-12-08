@@ -29,7 +29,7 @@
         <button data-tool="select" class="active">
           ↖ Sélectionner / déplacer</button
         ><button data-tool="signature">✎ Poser ma signature</button
-        ><button data-tool="date">◷ Ajouter la date</button
+        ><button data-tool="date">◷ Choisir une date</button
         ><button data-tool="text">T Ajouter du texte</button
         ><button data-tool="check">✓ Cocher une case</button>
         <hr />
@@ -137,8 +137,9 @@ Thibaud CREMADES — Directeur général</textarea></label
       </div><div class="print-preview"><div class="preview-controls"><button id="previewPrev" aria-label="Page précédente de l’aperçu">←</button><span id="printPreviewLabel" role="status"></span><button id="previewNext" aria-label="Page suivante de l’aperçu">→</button></div><canvas id="printPreviewCanvas" aria-label="Aperçu du document imprimé au format A4"></canvas></div></div>
       <div class="row"><button id="printCancel">Annuler</button><button id="printSystem" disabled>Options Windows…</button><button id="printConfirm" class="primary" disabled>Imprimer</button></div>
     </dialog>
+    <dialog id="dateDialog"><form id="dateForm"><h2>Choisir une date</h2><p>Choisissez la date, puis cliquez dans le PDF pour la poser. Vous pourrez la déplacer et la copier-coller.</p><label>Date à ajouter<input id="chosenDate" type="date" min="0001-01-01" max="9999-12-31" required></label><p id="datePreview" role="status"></p><div class="row"><button id="dateCancel" type="button">Annuler</button><button id="dateToday" type="button">Aujourd’hui</button><button type="submit" class="primary">Poser cette date</button></div></form></dialog>
     <dialog id="updateDialog"><h2>Mises à jour CremaPDF</h2><p id="versionInfo"></p><p>La mise à jour est téléchargée et vérifiée, puis installée automatiquement. CremaPDF redémarre ensuite. Votre signature et vos réglages sont conservés.</p><label>Où chercher ?<select id="updateSource"><option value="github">GitHub — dépôt officiel CremaPDF</option><option value="folder">Un dossier sur cet ordinateur ou un partage réseau</option></select></label><button id="updateFolder" hidden>Choisir le dossier</button><p id="folderInfo"></p><label><input type="checkbox" id="autoUpdate"> Vérifier automatiquement au démarrage</label><p id="updateStatus" role="status">Cliquez sur Rechercher pour vérifier les mises à jour.</p><div class="row"><button id="updateClose">Fermer</button><button id="updateCheck">Rechercher</button><button id="updateInstall" class="primary" disabled>Télécharger et installer</button></div></dialog>
-    <div id="itemMenu" hidden role="menu"><button id="menuResize" role="menuitem">Redimensionner avec les poignées</button><button id="menuDuplicate" role="menuitem">Dupliquer</button><button id="menuDelete" role="menuitem">Supprimer · Suppr</button></div>
+    <div id="itemMenu" hidden role="menu"><button id="menuResize" role="menuitem">Redimensionner avec les poignées</button><button id="menuCopy" role="menuitem">Copier · Ctrl+C</button><button id="menuPaste" role="menuitem">Coller · Ctrl+V</button><button id="menuDuplicate" role="menuitem">Dupliquer</button><button id="menuDelete" role="menuitem">Supprimer · Suppr</button></div>
     <script src="vendor/pdf-lib.min.js"></script>
     <script type="module" src="app.js"></script>
   </body>
