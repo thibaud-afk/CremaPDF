@@ -63,10 +63,8 @@ app.whenReady().then(() => {
   });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (e) => e.preventDefault());
-  const readPdf = async (p) => ({
-    name: path.basename(p),
-    bytes: new Uint8Array(await fs.readFile(p)),
-  });
+  const documents=require("./save-service.cjs").createDocuments({fs,path,dialog,win});
+  const readPdf=p=>documents.read(p);
   ipcMain.handle("pending", async () => {
     const p = pending;
     pending = null;
@@ -94,22 +92,9 @@ app.whenReady().then(() => {
     });
     if (r.canceled) return null;
     const p = r.filePaths[0];
-    return {
-      name: path.basename(p),
-      bytes: new Uint8Array(await fs.readFile(p)),
-    };
+    return readPdf(p);
   });
-  ipcMain.handle("save", async (e, { name, bytes }) => {
-    if (!(bytes instanceof Uint8Array) || bytes.length > 500 * 1024 * 1024)
-      throw Error("Fichier non valide");
-    const r = await dialog.showSaveDialog(win, {
-      defaultPath: path.basename(name),
-      filters: [{ name: "Document PDF", extensions: ["pdf"] }],
-    });
-    if (r.canceled) return false;
-    await fs.writeFile(r.filePath, bytes);
-    return true;
-  });
+  ipcMain.handle('save',async(e,data)=>{if(e.sender!==win.webContents)throw Error('Accès refusé.');return documents.save(data);});
   const sigPath = path.join(app.getPath("userData"), "signature.bin");
   ipcMain.handle("signature-load", async () => {
     try {

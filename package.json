@@ -1,13 +1,13 @@
 {
   "name": "cremapdf",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Votre atelier PDF personnel, local et gratuit",
   "author": "CREMALAB",
   "main": "main.cjs",
   "scripts": {
     "start": "node prepare-assets.cjs && electron .",
     "build": "node prepare-assets.cjs && electron-builder --win nsis --x64",
-    "test": "node --test tests/printing.test.cjs tests/placement.test.mjs && node tests/update.test.cjs"
+    "test": "node --test tests/printing.test.cjs tests/placement.test.mjs tests/save.test.cjs && node tests/update.test.cjs"
   },
   "devDependencies": {
     "electron": "^42.0.0",
@@ -24,6 +24,7 @@
     },
     "files": [
       "main.cjs",
+      "save-service.cjs",
       "preload.cjs",
       "index.html",
       "app.js",
